@@ -1,7 +1,11 @@
 # PaySentinel architecture
 
 <p align="center">
-  <img src="images/architecture.svg" alt="PaySentinel system architecture diagram" width="100%" />
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="images/architecture.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="images/architecture-light.svg" />
+    <img src="images/architecture-light.svg" alt="PaySentinel system architecture diagram" width="100%" />
+  </picture>
 </p>
 
 This page shows how the running application is put together: the security filter chain, the

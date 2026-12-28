@@ -1,0 +1,267 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 660" width="1200" height="660" role="img" aria-labelledby="arch-l-title arch-l-desc">
+  <title id="arch-l-title">PaySentinel System Architecture (Light)</title>
+  <desc id="arch-l-desc">Component architecture showing API clients and operators connecting through the security filter chain to controllers, services, background jobs, simulated payment provider, PostgreSQL 16 ledger and outbox, and Redis 7 queue and locks.</desc>
+  <defs>
+    <style>
+      .font { font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif; }
+      .mono { font-family: 'Cascadia Code', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace; }
+      .title { font-size: 20px; font-weight: 700; fill: #0F172A; }
+      .subtitle { font-size: 12.5px; font-weight: 400; fill: #475569; }
+      .group-label { font-size: 11px; font-weight: 700; letter-spacing: 0.9px; fill: #475569; }
+      .node-title { font-size: 12.5px; font-weight: 600; fill: #0F172A; }
+      .node-sub { font-size: 10.5px; font-weight: 400; fill: #475569; }
+      .store-title { font-size: 14px; font-weight: 700; fill: #0F172A; }
+      .store-sub { font-size: 10.8px; font-weight: 400; fill: #334155; }
+      .edge-label { font-size: 10px; font-weight: 600; fill: #334155; }
+      .legend-text { font-size: 10.5px; fill: #334155; }
+    </style>
+    <linearGradient id="l-bg-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="55%" stop-color="#F8FAFC"/>
+      <stop offset="100%" stop-color="#F1F5F9"/>
+    </linearGradient>
+    <pattern id="l-dot-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="1" fill="#CBD5E1" opacity="0.55"/>
+    </pattern>
+    <marker id="l-arrow-cyan" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#0284C7"/>
+    </marker>
+    <marker id="l-arrow-emerald" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#059669"/>
+    </marker>
+    <marker id="l-arrow-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#D97706"/>
+    </marker>
+    <marker id="l-arrow-violet" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#7C3AED"/>
+    </marker>
+  </defs>
+
+  <!-- Canvas -->
+  <rect x="0" y="0" width="1200" height="660" rx="16" fill="url(#l-bg-grad)"/>
+  <rect x="0" y="0" width="1200" height="660" rx="16" fill="url(#l-dot-grid)"/>
+  <rect x="0.75" y="0.75" width="1198.5" height="658.5" rx="15.5" fill="none" stroke="#CBD5E1" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <rect x="32" y="28" width="6" height="40" rx="3" fill="#059669"/>
+  <text x="50" y="47" class="font title">System Architecture</text>
+  <text x="50" y="65" class="font subtitle">Transactional outbox · Append-only PostgreSQL ledger · At-least-once Redis queue · Simulated payment provider</text>
+
+  <!-- Badge top-right -->
+  <rect x="974" y="31" width="194" height="30" rx="15" fill="#FFFBEB" stroke="#D97706" stroke-width="1.1"/>
+  <circle cx="992" cy="46" r="4" fill="#D97706"/>
+  <text x="1004" y="50" class="font" font-size="11" font-weight="700" fill="#92400E">SIMULATED PROVIDER ONLY</text>
+
+  <!-- Outer Spring Boot boundary -->
+  <rect x="192" y="90" width="760" height="486" rx="14" fill="#FFFFFF" fill-opacity="0.85" stroke="#94A3B8" stroke-width="1.3" stroke-dasharray="6,4"/>
+  <text x="210" y="112" class="font group-label">PAYSENTINEL · SPRING BOOT 3.5 · JAVA 21</text>
+
+  <!-- External Actors (Left) -->
+  <g transform="translate(28, 175)">
+    <rect width="134" height="68" rx="10" fill="#F0F9FF" stroke="#0284C7" stroke-width="1.4"/>
+    <text x="67" y="28" text-anchor="middle" class="font node-title">API Client</text>
+    <text x="67" y="45" text-anchor="middle" class="mono node-sub">X-API-Key</text>
+    <text x="67" y="59" text-anchor="middle" class="font" font-size="9.5" font-weight="700" fill="#0369A1">CLIENT role</text>
+  </g>
+
+  <g transform="translate(28, 283)">
+    <rect width="134" height="72" rx="10" fill="#F5F3FF" stroke="#7C3AED" stroke-width="1.4"/>
+    <text x="67" y="27" text-anchor="middle" class="font node-title">Operator</text>
+    <text x="67" y="44" text-anchor="middle" class="mono node-sub">X-API-Key</text>
+    <text x="67" y="59" text-anchor="middle" class="font" font-size="9.5" font-weight="700" fill="#6D28D9">ADMIN · TREASURY</text>
+  </g>
+
+  <!-- Security Filter Chain -->
+  <g transform="translate(212, 134)">
+    <rect width="150" height="248" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.1"/>
+    <text x="75" y="22" text-anchor="middle" class="font group-label" font-size="9.8">SECURITY CHAIN</text>
+
+    <rect x="12" y="36" width="126" height="54" rx="7" fill="#FFFFFF" stroke="#0284C7" stroke-width="1.1"/>
+    <text x="75" y="57" text-anchor="middle" class="font node-title" font-size="11.2">API Key Auth</text>
+    <text x="75" y="73" text-anchor="middle" class="font node-sub" font-size="9.5">SHA-256 constant-time</text>
+
+    <line x1="75" y1="90" x2="75" y2="108" stroke="#0284C7" stroke-width="1.4" marker-end="url(#l-arrow-cyan)"/>
+
+    <rect x="12" y="109" width="126" height="54" rx="7" fill="#FFFFFF" stroke="#0EA5E9" stroke-width="1.1"/>
+    <text x="75" y="130" text-anchor="middle" class="font node-title" font-size="11.2">RateLimitFilter</text>
+    <text x="75" y="146" text-anchor="middle" class="font node-sub" font-size="9.5">Redis token buckets</text>
+
+    <line x1="75" y1="163" x2="75" y2="181" stroke="#0284C7" stroke-width="1.4" marker-end="url(#l-arrow-cyan)"/>
+
+    <rect x="12" y="182" width="126" height="54" rx="7" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.1"/>
+    <text x="75" y="203" text-anchor="middle" class="font node-title" font-size="11.2">SecurityConfig</text>
+    <text x="75" y="219" text-anchor="middle" class="font node-sub" font-size="9.5">Role + account grants</text>
+  </g>
+
+  <!-- Controllers Column -->
+  <g transform="translate(390, 134)">
+    <rect width="168" height="248" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.1"/>
+    <text x="84" y="22" text-anchor="middle" class="font group-label" font-size="9.8">CONTROLLERS</text>
+
+    <rect x="12" y="34" width="144" height="48" rx="7" fill="#FFFFFF" stroke="#059669" stroke-width="1.1"/>
+    <text x="84" y="54" text-anchor="middle" class="font node-title" font-size="11">PayoutController</text>
+    <text x="84" y="69" text-anchor="middle" class="mono node-sub" font-size="9.2">/api/v1/payouts</text>
+
+    <rect x="12" y="90" width="144" height="48" rx="7" fill="#FFFFFF" stroke="#7C3AED" stroke-width="1.1"/>
+    <text x="84" y="110" text-anchor="middle" class="font node-title" font-size="11">LedgerAdminController</text>
+    <text x="84" y="125" text-anchor="middle" class="mono node-sub" font-size="9.0">/ledger/** · /dlq</text>
+
+    <rect x="12" y="146" width="144" height="44" rx="7" fill="#F1F5F9" stroke="#94A3B8" stroke-width="1.1" stroke-dasharray="4,2"/>
+    <text x="84" y="164" text-anchor="middle" class="font node-title" font-size="11">LedgerSeedController</text>
+    <text x="84" y="179" text-anchor="middle" class="font node-sub" font-size="9.2">ADMIN · dev profile only</text>
+
+    <rect x="12" y="198" width="144" height="40" rx="7" fill="#FFFFFF" stroke="#7C3AED" stroke-width="1.1"/>
+    <text x="84" y="215" text-anchor="middle" class="font node-title" font-size="11">TreasuryController</text>
+    <text x="84" y="229" text-anchor="middle" class="mono node-sub" font-size="9.0">/api/v1/treasury/**</text>
+  </g>
+
+  <!-- Core Services Column -->
+  <g transform="translate(586, 134)">
+    <rect width="174" height="248" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.1"/>
+    <text x="87" y="22" text-anchor="middle" class="font group-label" font-size="9.8">DOMAIN SERVICES</text>
+
+    <rect x="12" y="34" width="150" height="44" rx="7" fill="#ECFDF5" stroke="#059669" stroke-width="1.3"/>
+    <text x="87" y="53" text-anchor="middle" class="font node-title" font-size="11">PayoutService</text>
+    <text x="87" y="68" text-anchor="middle" class="font" font-size="9.2" font-weight="600" fill="#047857">TX: payout + HOLD + outbox</text>
+
+    <rect x="12" y="86" width="150" height="42" rx="7" fill="#FFFFFF" stroke="#059669" stroke-width="1.1"/>
+    <text x="87" y="104" text-anchor="middle" class="font node-title" font-size="11">LedgerService</text>
+    <text x="87" y="119" text-anchor="middle" class="font node-sub" font-size="9.2">HOLD · SETTLE · RELEASE</text>
+
+    <rect x="12" y="136" width="150" height="42" rx="7" fill="#FFFFFF" stroke="#7C3AED" stroke-width="1.1"/>
+    <text x="87" y="154" text-anchor="middle" class="font node-title" font-size="11">LedgerAdjustmentService</text>
+    <text x="87" y="169" text-anchor="middle" class="font node-sub" font-size="9.2">Dual-approval CREDIT / DEBIT</text>
+
+    <rect x="12" y="186" width="150" height="52" rx="7" fill="#FFFFFF" stroke="#D97706" stroke-width="1.1"/>
+    <text x="87" y="204" text-anchor="middle" class="font node-title" font-size="10.8">PayoutReview · Audit</text>
+    <text x="87" y="218" text-anchor="middle" class="font node-title" font-size="10.6">&amp; Reconciliation</text>
+    <text x="87" y="232" text-anchor="middle" class="font node-sub" font-size="9.0">Read-only drift checks</text>
+  </g>
+
+  <!-- Gateway & Simulator Column -->
+  <g transform="translate(788, 134)">
+    <rect width="144" height="248" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.1"/>
+    <text x="72" y="22" text-anchor="middle" class="font group-label" font-size="9.8">PROVIDER LAYER</text>
+
+    <rect x="6" y="54" width="132" height="72" rx="8" fill="#FFFFFF" stroke="#D97706" stroke-width="1.2"/>
+    <text x="72" y="75" text-anchor="middle" class="font node-title" font-size="10.8">PaymentGateway</text>
+    <text x="72" y="90" text-anchor="middle" class="font node-title" font-size="10.8">Service</text>
+    <text x="72" y="106" text-anchor="middle" class="mono node-sub" font-size="8.8">key: payout-&lt;ID&gt;</text>
+    <text x="72" y="119" text-anchor="middle" class="font node-sub" font-size="8.8">retry + status lookup</text>
+
+    <line x1="72" y1="126" x2="72" y2="152" stroke="#D97706" stroke-width="1.5" marker-end="url(#l-arrow-amber)"/>
+
+    <rect x="6" y="153" width="132" height="74" rx="8" fill="#FFFBEB" stroke="#D97706" stroke-width="1.2" stroke-dasharray="4,2"/>
+    <text x="72" y="175" text-anchor="middle" class="font node-title" font-size="10.4" fill="#92400E">SimulatedPayment</text>
+    <text x="72" y="190" text-anchor="middle" class="font node-title" font-size="10.4" fill="#92400E">Provider</text>
+    <text x="72" y="206" text-anchor="middle" class="font" font-size="8.8" fill="#B45309">Idempotent simulator</text>
+    <text x="72" y="219" text-anchor="middle" class="font" font-size="7.7" fill="#B45309">70% ok · 20% fail · 10% t/o</text>
+  </g>
+
+  <!-- Background Jobs Strip -->
+  <g transform="translate(212, 412)">
+    <rect width="720" height="148" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.1"/>
+    <text x="16" y="22" class="font group-label" font-size="9.8">ASYNC PIPELINE · BACKGROUND JOBS &amp; RELIABLE QUEUE</text>
+
+    <rect x="14" y="38" width="160" height="80" rx="8" fill="#FFFFFF" stroke="#059669" stroke-width="1.2"/>
+    <text x="94" y="60" text-anchor="middle" class="font node-title" font-size="11.2">OutboxRelayScheduler</text>
+    <text x="94" y="77" text-anchor="middle" class="font node-sub" font-size="9.6">every 1 s · ShedLock</text>
+    <text x="94" y="93" text-anchor="middle" class="mono node-sub" font-size="8.6">FOR UPDATE SKIP LOCKED</text>
+    <text x="94" y="108" text-anchor="middle" class="font" font-size="8.9" font-weight="600" fill="#047857">→ RPUSH &amp; mark RELAYED</text>
+
+    <rect x="192" y="38" width="144" height="80" rx="8" fill="#FFFFFF" stroke="#0284C7" stroke-width="1.2"/>
+    <text x="264" y="60" text-anchor="middle" class="font node-title" font-size="11.2">PayoutQueue</text>
+    <text x="264" y="77" text-anchor="middle" class="font node-sub" font-size="9.5">Redis Lua scripts</text>
+    <text x="264" y="94" text-anchor="middle" class="mono node-sub" font-size="8.8">claim · ack · dlq</text>
+    <text x="264" y="108" text-anchor="middle" class="mono node-sub" font-size="8.8">requeue_stale</text>
+
+    <rect x="354" y="38" width="174" height="80" rx="8" fill="#ECFDF5" stroke="#059669" stroke-width="1.3"/>
+    <text x="441" y="60" text-anchor="middle" class="font node-title" font-size="11.2">PaymentProcessingWorker</text>
+    <text x="441" y="77" text-anchor="middle" class="font node-sub" font-size="9.5">polls 200 ms · 16 threads</text>
+    <text x="441" y="93" text-anchor="middle" class="font node-sub" font-size="9.2">lease + attempt fencing</text>
+    <text x="441" y="108" text-anchor="middle" class="font" font-size="8.9" font-weight="600" fill="#047857">TX: finish + SETTLE/RELEASE</text>
+
+    <rect x="546" y="38" width="160" height="80" rx="8" fill="#FFFFFF" stroke="#7C3AED" stroke-width="1.2"/>
+    <text x="626" y="60" text-anchor="middle" class="font node-title" font-size="11.0">PayoutRecoveryScheduler</text>
+    <text x="626" y="77" text-anchor="middle" class="font node-sub" font-size="9.5">30 s recovery · ShedLock</text>
+    <text x="626" y="93" text-anchor="middle" class="font node-sub" font-size="9.2">5 min reconciliation</text>
+    <text x="626" y="108" text-anchor="middle" class="font" font-size="8.9" font-weight="600" fill="#6D28D9">re-check MANUAL_REVIEW</text>
+
+    <line x1="174" y1="78" x2="190" y2="78" stroke="#0284C7" stroke-width="1.4" marker-end="url(#l-arrow-cyan)"/>
+    <line x1="336" y1="78" x2="352" y2="78" stroke="#0284C7" stroke-width="1.4" marker-end="url(#l-arrow-cyan)"/>
+    <path d="M 626 118 L 626 135 L 264 135 L 264 120" fill="none" stroke="#7C3AED" stroke-width="1.2" stroke-dasharray="4,3" marker-end="url(#l-arrow-violet)"/>
+    <text x="445" y="131" text-anchor="middle" class="font" font-size="8.7" font-weight="600" fill="#6D28D9">requeue stale messages</text>
+  </g>
+
+  <!-- PostgreSQL 16 -->
+  <g transform="translate(976, 134)">
+    <rect width="196" height="206" rx="12" fill="#ECFDF5" stroke="#059669" stroke-width="1.6"/>
+    <rect x="0" y="0" width="196" height="36" rx="12" fill="#059669" fill-opacity="0.14"/>
+    <rect x="0" y="24" width="196" height="12" fill="#059669" fill-opacity="0.14"/>
+    <text x="98" y="24" text-anchor="middle" class="font store-title" fill="#065F46">PostgreSQL 16</text>
+
+    <text x="16" y="60" class="mono store-sub">• payouts</text>
+    <text x="16" y="80" class="mono store-sub">• outbox_events</text>
+    <text x="16" y="100" class="mono store-sub">• ledger_accounts</text>
+    <text x="16" y="120" class="mono store-sub">• ledger_entries</text>
+    <text x="28" y="135" class="font" font-size="9.3" font-weight="600" fill="#047857">append-only + unique idx</text>
+    <text x="16" y="156" class="mono store-sub">• ledger_adjustments</text>
+    <text x="16" y="176" class="mono store-sub">• audit_events</text>
+    <text x="28" y="191" class="font" font-size="9.3" font-weight="600" fill="#047857">append-only trigger</text>
+  </g>
+
+  <!-- Redis 7 -->
+  <g transform="translate(976, 368)">
+    <rect width="196" height="178" rx="12" fill="#F0F9FF" stroke="#0284C7" stroke-width="1.6"/>
+    <rect x="0" y="0" width="196" height="36" rx="12" fill="#0284C7" fill-opacity="0.14"/>
+    <rect x="0" y="24" width="196" height="12" fill="#0284C7" fill-opacity="0.14"/>
+    <text x="98" y="24" text-anchor="middle" class="font store-title" fill="#075985">Redis 7 (AOF fsync)</text>
+
+    <text x="16" y="60" class="mono store-sub">• payout:queue</text>
+    <text x="16" y="80" class="mono store-sub">• payout:processing</text>
+    <text x="16" y="100" class="mono store-sub">• payout:dlq</text>
+    <text x="16" y="120" class="mono store-sub">• ratelimit:*</text>
+    <text x="16" y="140" class="mono store-sub">• job-lock:* (ShedLock)</text>
+    <text x="16" y="160" class="mono store-sub">• gateway:sim:payment:*</text>
+  </g>
+
+  <!-- Connections -->
+  <path d="M 162 209 L 210 209" stroke="#0284C7" stroke-width="1.6" fill="none" marker-end="url(#l-arrow-cyan)"/>
+  <path d="M 162 319 L 184 319 L 184 225 L 210 225" stroke="#7C3AED" stroke-width="1.6" fill="none" marker-end="url(#l-arrow-violet)"/>
+  <path d="M 362 248 L 388 248" stroke="#0284C7" stroke-width="1.6" fill="none" marker-end="url(#l-arrow-cyan)"/>
+
+  <path d="M 558 190 L 584 190" stroke="#059669" stroke-width="1.4" fill="none" marker-end="url(#l-arrow-emerald)"/>
+  <path d="M 558 248 L 584 248" stroke="#7C3AED" stroke-width="1.4" fill="none" marker-end="url(#l-arrow-violet)"/>
+  <path d="M 558 349 L 584 349" stroke="#7C3AED" stroke-width="1.4" fill="none" marker-end="url(#l-arrow-violet)"/>
+
+  <path d="M 748 338 L 770 338 L 770 236 L 796 236" stroke="#D97706" stroke-width="1.3" stroke-dasharray="4,3" fill="none" marker-end="url(#l-arrow-amber)"/>
+
+  <path d="M 653 450 L 653 396 L 778 396 L 778 214 L 796 214" stroke="#D97706" stroke-width="1.5" fill="none" marker-end="url(#l-arrow-amber)"/>
+  <rect x="658" y="388" width="118" height="15" rx="3" fill="#FFFFFF"/>
+  <text x="717" y="399" text-anchor="middle" class="font edge-label" font-size="9.2" fill="#B45309">submit / lookup (no TX)</text>
+
+  <path d="M 748 168 L 772 168 L 772 124 L 962 124 L 962 172 L 974 172" stroke="#059669" stroke-width="1.8" fill="none" marker-end="url(#l-arrow-emerald)"/>
+  <rect x="802" y="116" width="118" height="16" rx="4" fill="#FFFFFF"/>
+  <text x="861" y="128" text-anchor="middle" class="font edge-label" font-size="9.4" fill="#047857">ACID TXs (JDBC/JPA)</text>
+
+  <path d="M 932 508 L 962 508 L 962 295 L 974 295" stroke="#059669" stroke-width="1.3" fill="none" stroke-dasharray="4,3" marker-end="url(#l-arrow-emerald)"/>
+  <path d="M 932 464 L 974 464" stroke="#0284C7" stroke-width="1.6" fill="none" marker-end="url(#l-arrow-cyan)"/>
+  <path d="M 922 324 L 946 324 L 946 420 L 974 420" stroke="#D97706" stroke-width="1.3" stroke-dasharray="4,3" fill="none" marker-end="url(#l-arrow-amber)"/>
+  <path d="M 224 270 L 201 270 L 201 398 L 950 398 L 950 492 L 974 492" stroke="#0284C7" stroke-width="1.1" stroke-dasharray="3,4" fill="none" opacity="0.72" marker-end="url(#l-arrow-cyan)"/>
+
+  <!-- Footer Legend -->
+  <g transform="translate(32, 594)">
+    <rect width="1136" height="42" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1"/>
+    <line x1="22" y1="21" x2="54" y2="21" stroke="#059669" stroke-width="2.2"/>
+    <text x="64" y="25" class="font legend-text">Atomic PostgreSQL transactions &amp; ledger writes</text>
+
+    <line x1="340" y1="21" x2="372" y2="21" stroke="#0284C7" stroke-width="2.2"/>
+    <text x="382" y="25" class="font legend-text">HTTP / Redis queue &amp; rate limiting</text>
+
+    <line x1="600" y1="21" x2="632" y2="21" stroke="#D97706" stroke-width="2.2"/>
+    <text x="642" y="25" class="font legend-text">Provider submit, retry &amp; lookup (simulated)</text>
+
+    <line x1="900" y1="21" x2="932" y2="21" stroke="#7C3AED" stroke-width="2.2" stroke-dasharray="4,3"/>
+    <text x="942" y="25" class="font legend-text">Admin / treasury &amp; recovery sweeps</text>
+  </g>
+</svg>
