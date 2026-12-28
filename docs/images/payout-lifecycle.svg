@@ -1,0 +1,166 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 540" width="1200" height="540" role="img" aria-labelledby="lc-title lc-desc">
+  <title id="lc-title">PaySentinel Payout Lifecycle and Ledger Guarantees</title>
+  <desc id="lc-desc">State machine diagram showing payout statuses (PENDING, PROCESSING, COMPLETED, FAILED, MANUAL_REVIEW, REJECTED), atomic ledger balance deltas, and dual-control treasury funding flow.</desc>
+  <defs>
+    <style>
+      .font { font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif; }
+      .mono { font-family: 'Cascadia Code', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace; }
+      .title { font-size: 20px; font-weight: 700; fill: #F8FAFC; }
+      .subtitle { font-size: 12.5px; font-weight: 400; fill: #94A3B8; }
+      .badge-lbl { font-size: 10px; font-weight: 700; letter-spacing: 0.7px; }
+      .state-title { font-size: 13.5px; font-weight: 700; fill: #F8FAFC; }
+      .state-sub { font-size: 10.6px; fill: #CBD5E1; }
+      .delta { font-size: 10.2px; font-weight: 600; }
+      .lbl { font-size: 10px; font-weight: 600; fill: #CBD5E1; }
+    </style>
+    <linearGradient id="lc-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0B1120"/>
+      <stop offset="100%" stop-color="#0F172A"/>
+    </linearGradient>
+    <pattern id="lc-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="1" fill="#1E293B" opacity="0.6"/>
+    </pattern>
+    <marker id="lc-cyan" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#38BDF8"/>
+    </marker>
+    <marker id="lc-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#10B981"/>
+    </marker>
+    <marker id="lc-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#F87171"/>
+    </marker>
+    <marker id="lc-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#F59E0B"/>
+    </marker>
+    <marker id="lc-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#94A3B8"/>
+    </marker>
+    <marker id="lc-violet" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#A78BFA"/>
+    </marker>
+  </defs>
+
+  <!-- Canvas -->
+  <rect x="0" y="0" width="1200" height="540" rx="16" fill="url(#lc-bg)"/>
+  <rect x="0" y="0" width="1200" height="540" rx="16" fill="url(#lc-grid)"/>
+  <rect x="0.75" y="0.75" width="1198.5" height="538.5" rx="15.5" fill="none" stroke="#1E293B" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <rect x="32" y="28" width="6" height="40" rx="3" fill="#38BDF8"/>
+  <text x="50" y="47" class="font title">Payout Lifecycle &amp; Atomic Ledger State Machine</text>
+  <text x="50" y="65" class="font subtitle">Every balance movement commits in the same PostgreSQL transaction as the payout state change · Exactly one terminal entry per payout</text>
+
+  <!-- Trigger Node: POST -->
+  <g transform="translate(36, 178)">
+    <rect width="166" height="84" rx="12" fill="#111C33" stroke="#38BDF8" stroke-width="1.5"/>
+    <text x="83" y="26" text-anchor="middle" class="mono" font-size="11" font-weight="700" fill="#7DD3FC">POST /api/v1/payouts</text>
+    <line x1="20" y1="36" x2="146" y2="36" stroke="#1E293B"/>
+    <text x="83" y="54" text-anchor="middle" class="font state-sub">1. Validate &amp; idempotency</text>
+    <text x="83" y="70" text-anchor="middle" class="font state-sub">2. Lock account row</text>
+  </g>
+
+  <!-- REJECTED branch (below trigger) -->
+  <g transform="translate(36, 326)">
+    <rect width="166" height="78" rx="10" fill="#211520" stroke="#94A3B8" stroke-width="1.3"/>
+    <text x="83" y="26" text-anchor="middle" class="mono state-title" fill="#E2E8F0">REJECTED</text>
+    <text x="83" y="44" text-anchor="middle" class="font state-sub">422 · unknown account</text>
+    <text x="83" y="58" text-anchor="middle" class="font state-sub">or insufficient balance</text>
+    <text x="83" y="72" text-anchor="middle" class="mono delta" fill="#94A3B8">funds: NONE (no hold)</text>
+  </g>
+  <line x1="119" y1="262" x2="119" y2="324" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#lc-slate)"/>
+
+  <!-- PENDING -->
+  <g transform="translate(274, 158)">
+    <rect width="206" height="124" rx="12" fill="#0F2620" stroke="#10B981" stroke-width="1.7"/>
+    <rect x="0" y="0" width="206" height="28" rx="12" fill="#10B981" fill-opacity="0.16"/>
+    <rect x="0" y="16" width="206" height="12" fill="#10B981" fill-opacity="0.16"/>
+    <text x="103" y="19" text-anchor="middle" class="font badge-lbl" fill="#6EE7B7">202 ACCEPTED · TX COMMIT</text>
+    <text x="103" y="52" text-anchor="middle" class="mono state-title">PENDING</text>
+    <text x="103" y="71" text-anchor="middle" class="font state-sub">Outbox event written &amp; queued</text>
+    <rect x="9" y="84" width="188" height="28" rx="6" fill="#0B1120" stroke="#10B981" stroke-opacity="0.45"/>
+    <text x="103" y="102" text-anchor="middle" class="mono delta" font-size="9.7" fill="#6EE7B7">HOLD · avail -amt / held +amt</text>
+  </g>
+  <line x1="202" y1="220" x2="272" y2="220" stroke="#38BDF8" stroke-width="1.8" marker-end="url(#lc-cyan)"/>
+  <text x="237" y="211" text-anchor="middle" class="font lbl" fill="#7DD3FC">one TX</text>
+
+  <!-- PROCESSING -->
+  <g transform="translate(544, 158)">
+    <rect width="206" height="124" rx="12" fill="#122138" stroke="#38BDF8" stroke-width="1.7"/>
+    <rect x="0" y="0" width="206" height="28" rx="12" fill="#38BDF8" fill-opacity="0.16"/>
+    <rect x="0" y="16" width="206" height="12" fill="#38BDF8" fill-opacity="0.16"/>
+    <text x="103" y="19" text-anchor="middle" class="font badge-lbl" fill="#7DD3FC">LEASE + FENCING TOKEN</text>
+    <text x="103" y="52" text-anchor="middle" class="mono state-title">PROCESSING</text>
+    <text x="103" y="71" text-anchor="middle" class="font state-sub">Calls provider (no DB TX open)</text>
+    <rect x="18" y="84" width="170" height="28" rx="6" fill="#0B1120" stroke="#38BDF8" stroke-opacity="0.45"/>
+    <text x="103" y="102" text-anchor="middle" class="mono delta" fill="#7DD3FC">funds: HELD · key payout-ID</text>
+  </g>
+  <line x1="480" y1="220" x2="542" y2="220" stroke="#38BDF8" stroke-width="1.8" marker-end="url(#lc-cyan)"/>
+  <text x="511" y="211" text-anchor="middle" class="font lbl" fill="#7DD3FC">claim</text>
+
+  <!-- Retry loop above PROCESSING -->
+  <path d="M 605 158 C 605 110, 690 110, 690 156" fill="none" stroke="#38BDF8" stroke-width="1.3" stroke-dasharray="4,3" marker-end="url(#lc-cyan)"/>
+  <text x="647" y="114" text-anchor="middle" class="font lbl" fill="#94A3B8">timeout retry / crash lease expiry</text>
+
+  <!-- COMPLETED -->
+  <g transform="translate(866, 92)">
+    <rect width="298" height="92" rx="12" fill="#0D281E" stroke="#10B981" stroke-width="1.8"/>
+    <text x="20" y="28" class="mono state-title" fill="#6EE7B7">COMPLETED</text>
+    <rect x="206" y="12" width="76" height="20" rx="10" fill="#10B981" fill-opacity="0.2"/>
+    <text x="244" y="26" text-anchor="middle" class="font badge-lbl" font-size="9" fill="#6EE7B7">FINAL</text>
+    <text x="20" y="49" class="font state-sub">Provider confirmed payment (direct or lookup)</text>
+    <text x="20" y="72" class="mono delta" fill="#34D399">SETTLE · held -amt (can never refund)</text>
+  </g>
+
+  <!-- MANUAL_REVIEW -->
+  <g transform="translate(866, 206)">
+    <rect width="298" height="104" rx="12" fill="#2A2011" stroke="#F59E0B" stroke-width="1.8"/>
+    <text x="20" y="28" class="mono state-title" fill="#FCD34D">MANUAL_REVIEW</text>
+    <rect x="163" y="12" width="121" height="20" rx="10" fill="#F59E0B" fill-opacity="0.2"/>
+    <text x="223.5" y="25.5" text-anchor="middle" class="font badge-lbl" font-size="8.7" fill="#FCD34D">NEVER AUTO-REFUND</text>
+    <text x="20" y="49" class="font state-sub">Outcome unknown after delivery budget</text>
+    <text x="20" y="65" class="font state-sub">Re-polled every 30 s or TREASURY resolves</text>
+    <text x="20" y="87" class="mono delta" fill="#FBBF24">funds: HELD (until definitive answer)</text>
+  </g>
+
+  <!-- FAILED -->
+  <g transform="translate(866, 332)">
+    <rect width="298" height="92" rx="12" fill="#2B1418" stroke="#F87171" stroke-width="1.8"/>
+    <text x="20" y="28" class="mono state-title" fill="#FCA5A5">FAILED</text>
+    <rect x="206" y="12" width="76" height="20" rx="10" fill="#F87171" fill-opacity="0.2"/>
+    <text x="244" y="26" text-anchor="middle" class="font badge-lbl" font-size="9" fill="#FCA5A5">FINAL</text>
+    <text x="20" y="49" class="font state-sub">Declined, or confirmed never executed</text>
+    <text x="20" y="72" class="mono delta" fill="#FCA5A5">RELEASE · avail +amt / held -amt (once)</text>
+  </g>
+
+  <!-- Transitions from PROCESSING -->
+  <path d="M 750 190 L 800 190 L 800 138 L 864 138" fill="none" stroke="#10B981" stroke-width="1.8" marker-end="url(#lc-green)"/>
+  <text x="802" y="130" text-anchor="middle" class="font lbl" fill="#6EE7B7">paid</text>
+
+  <path d="M 750 225 L 864 252" fill="none" stroke="#F59E0B" stroke-width="1.8" marker-end="url(#lc-amber)"/>
+  <text x="808" y="232" text-anchor="middle" class="font lbl" fill="#FCD34D">unknown</text>
+
+  <path d="M 750 258 L 800 258 L 800 378 L 864 378" fill="none" stroke="#F87171" stroke-width="1.8" marker-end="url(#lc-red)"/>
+  <text x="800" y="394" text-anchor="middle" class="font lbl" fill="#FCA5A5">declined / not found</text>
+
+  <!-- MANUAL_REVIEW resolution arrows (right edge loop) -->
+  <path d="M 1164 238 L 1180 238 L 1180 138 L 1166 138" fill="none" stroke="#10B981" stroke-width="1.4" stroke-dasharray="3,2" marker-end="url(#lc-green)"/>
+  <path d="M 1164 278 L 1180 278 L 1180 378 L 1166 378" fill="none" stroke="#F87171" stroke-width="1.4" stroke-dasharray="3,2" marker-end="url(#lc-red)"/>
+
+  <!-- Bottom callout: Dual-Control Treasury & Legacy -->
+  <g transform="translate(36, 446)">
+    <rect width="714" height="68" rx="10" fill="#111C33" stroke="#A78BFA" stroke-opacity="0.55" stroke-width="1.2"/>
+    <text x="20" y="25" class="font badge-lbl" fill="#C4B5FD">DUAL-CONTROL TREASURY FUNDING (PRODUCTION)</text>
+    <text x="18" y="47" class="font state-sub">TREASURY key #1 requests CREDIT / DEBIT</text>
+    <line x1="252" y1="43" x2="284" y2="43" stroke="#A78BFA" stroke-width="1.5" marker-end="url(#lc-violet)"/>
+    <text x="294" y="47" class="font state-sub">Different TREASURY key approves (no self-approval)</text>
+    <line x1="572" y1="43" x2="604" y2="43" stroke="#10B981" stroke-width="1.5" marker-end="url(#lc-green)"/>
+    <text x="614" y="47" class="mono delta" fill="#6EE7B7">ledger + audit</text>
+  </g>
+
+  <g transform="translate(772, 446)">
+    <rect width="392" height="68" rx="10" fill="#111C33" stroke="#334155" stroke-width="1.2"/>
+    <text x="20" y="25" class="font badge-lbl" fill="#94A3B8">DB-ENFORCED INVARIANTS</text>
+    <text x="20" y="44" class="font state-sub">• CHECK available ≥ 0 &amp; held ≥ 0</text>
+    <text x="20" y="59" class="font state-sub">• Unique idx: 1 HOLD &amp; 1 SETTLE-or-RELEASE / payout</text>
+  </g>
+</svg>

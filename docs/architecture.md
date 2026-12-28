@@ -1,5 +1,9 @@
 # PaySentinel architecture
 
+<p align="center">
+  <img src="images/architecture.svg" alt="PaySentinel system architecture diagram" width="100%" />
+</p>
+
 This page shows how the running application is put together: the security filter chain, the
 controllers and services, the background jobs, and what each component stores in PostgreSQL and Redis.
 The payment provider is a **simulator** (`SimulatedPaymentProvider`): no real money moves and no bank
